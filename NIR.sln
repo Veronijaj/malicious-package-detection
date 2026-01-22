@@ -1,0 +1,66 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pythonProject", "pythonProject", "{B9D81669-4201-26E6-6593-77E799631897}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "aws-sam-cli", "aws-sam-cli", "{E39EF850-8ED8-4E97-8C02-5CC00FA45037}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "samcli", "samcli", "{AABC599C-F22F-AEAE-7F70-4BE34518E9B8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "lib", "lib", "{66F61ABD-13C5-800C-E727-6C8E592E747E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "init", "init", "{A0B0E605-778C-F687-4BB2-51DADA89EA5E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "templates", "templates", "{41D30D0D-74B8-D14B-8FE2-58F989544AFD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cookiecutter-aws-sam-hello-dotnet", "cookiecutter-aws-sam-hello-dotnet", "{8CBE1500-6B5D-2B0B-391E-51CB75D4D9A3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "{{cookiecutter.project_name}}", "{{cookiecutter.project_name}}", "{04F5EDD0-2323-335C-E2E6-2634848247E6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{9513039B-7E9D-1D43-838F-D3DA688CB104}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelloWorld", "pythonProject\aws-sam-cli\samcli\lib\init\templates\cookiecutter-aws-sam-hello-dotnet\{{cookiecutter.project_name}}\src\HelloWorld\HelloWorld.csproj", "{DEB52BE1-2345-4358-13DA-494DB309B5F7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{7531522D-5C8D-73CB-BE6A-3DC1FA2B55A4}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HelloWorld.Test", "HelloWorld.Test", "{98678652-53E9-96CE-B0D7-2ED15B353685}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelloWorld.Tests", "pythonProject\aws-sam-cli\samcli\lib\init\templates\cookiecutter-aws-sam-hello-dotnet\{{cookiecutter.project_name}}\test\HelloWorld.Test\HelloWorld.Tests.csproj", "{2988B59E-567A-0A79-4B2C-FFB7052A15E6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DEB52BE1-2345-4358-13DA-494DB309B5F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DEB52BE1-2345-4358-13DA-494DB309B5F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DEB52BE1-2345-4358-13DA-494DB309B5F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DEB52BE1-2345-4358-13DA-494DB309B5F7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2988B59E-567A-0A79-4B2C-FFB7052A15E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2988B59E-567A-0A79-4B2C-FFB7052A15E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2988B59E-567A-0A79-4B2C-FFB7052A15E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2988B59E-567A-0A79-4B2C-FFB7052A15E6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{E39EF850-8ED8-4E97-8C02-5CC00FA45037} = {B9D81669-4201-26E6-6593-77E799631897}
+		{AABC599C-F22F-AEAE-7F70-4BE34518E9B8} = {E39EF850-8ED8-4E97-8C02-5CC00FA45037}
+		{66F61ABD-13C5-800C-E727-6C8E592E747E} = {AABC599C-F22F-AEAE-7F70-4BE34518E9B8}
+		{A0B0E605-778C-F687-4BB2-51DADA89EA5E} = {66F61ABD-13C5-800C-E727-6C8E592E747E}
+		{41D30D0D-74B8-D14B-8FE2-58F989544AFD} = {A0B0E605-778C-F687-4BB2-51DADA89EA5E}
+		{8CBE1500-6B5D-2B0B-391E-51CB75D4D9A3} = {41D30D0D-74B8-D14B-8FE2-58F989544AFD}
+		{04F5EDD0-2323-335C-E2E6-2634848247E6} = {8CBE1500-6B5D-2B0B-391E-51CB75D4D9A3}
+		{9513039B-7E9D-1D43-838F-D3DA688CB104} = {04F5EDD0-2323-335C-E2E6-2634848247E6}
+		{DEB52BE1-2345-4358-13DA-494DB309B5F7} = {9513039B-7E9D-1D43-838F-D3DA688CB104}
+		{7531522D-5C8D-73CB-BE6A-3DC1FA2B55A4} = {04F5EDD0-2323-335C-E2E6-2634848247E6}
+		{98678652-53E9-96CE-B0D7-2ED15B353685} = {7531522D-5C8D-73CB-BE6A-3DC1FA2B55A4}
+		{2988B59E-567A-0A79-4B2C-FFB7052A15E6} = {98678652-53E9-96CE-B0D7-2ED15B353685}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F5E7F74A-0B04-4CE1-BE6E-45982FF1F1AD}
+	EndGlobalSection
+EndGlobal
