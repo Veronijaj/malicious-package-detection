@@ -1,0 +1,25 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  Тестовый requirements.txt для демо
+#  Микс: легальные (~должны быть зелёными) + известные вредоносные (~красные)
+# ═══════════════════════════════════════════════════════════════════════
+
+# ─── Легальные популярные (эталон) ───
+requests
+flask
+numpy
+pandas
+pytest
+
+# ─── Malicious PyPI — typosquats (в БД паттернов → мгновенно flagged) ───
+colourama
+djanga
+urlib3
+jeilyfish
+python3-dateutil
+
+# ─── Malicious PyPI — из OSSF, неочевидные (проверка ML на свежих данных) ───
+aiohtt
+aiohttpp
+ansiicolor
+alibabacloud-oss2
+api-feature

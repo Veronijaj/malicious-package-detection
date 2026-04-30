@@ -1,0 +1,47 @@
+{
+  "experiment": {
+    "limit": 200,
+    "timestamp": 1776634631
+  },
+  "methods": {
+    "Random Forest (SML)": {
+      "TP": 98,
+      "FP": 1,
+      "FN": 2,
+      "TN": 99,
+      "Precision": 0.9899,
+      "Recall": 0.98,
+      "F1-score": 0.9849,
+      "FPR": 0.01,
+      "FNR": 0.02,
+      "avg_time_sec": 0.472,
+      "ROC-AUC": 0.9995
+    },
+    "Bandit": {
+      "TP": 0,
+      "FP": 2,
+      "FN": 100,
+      "TN": 98,
+      "Precision": 0.0,
+      "Recall": 0.0,
+      "F1-score": 0.0,
+      "FPR": 0.02,
+      "FNR": 1.0,
+      "avg_time_sec": 0.0659,
+      "ROC-AUC": null
+    },
+    "Heuristic": {
+      "TP": 0,
+      "FP": 9,
+      "FN": 100,
+      "TN": 91,
+      "Precision": 0.0,
+      "Recall": 0.0,
+      "F1-score": 0.0,
+      "FPR": 0.09,
+      "FNR": 1.0,
+      "avg_time_sec": 0.1257,
+      "ROC-AUC": null
+    }
+  }
+}

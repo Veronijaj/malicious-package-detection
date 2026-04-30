@@ -1,7 +1,12 @@
 numpy
 pandas
 scikit-learn
-tqdm
-tree-sitter
-tree-sitter-languages
 matplotlib
+seaborn
+tqdm
+fastapi
+uvicorn[standard]
+python-multipart
+requests
+bandit
+zstandard

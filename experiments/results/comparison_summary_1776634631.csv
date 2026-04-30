@@ -1,0 +1,4 @@
+Method,TP,FP,FN,TN,Precision,Recall,F1-score,FPR,FNR,avg_time_sec,ROC-AUC
+Random Forest (SML),98,1,2,99,0.9899,0.98,0.9849,0.01,0.02,0.472,0.9995
+Bandit,0,2,100,98,0.0,0.0,0.0,0.02,1.0,0.0659,
+Heuristic,0,9,100,91,0.0,0.0,0.0,0.09,1.0,0.1257,

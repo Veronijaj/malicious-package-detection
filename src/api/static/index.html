@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Package Security Analyzer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f1117; color: #e2e8f0;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; padding: 40px 16px;
+  }
+  header { text-align: center; margin-bottom: 40px; }
+  header h1 { font-size: 1.8rem; font-weight: 700; color: #f8fafc; letter-spacing: -0.5px; }
+  header p  { margin-top: 6px; color: #94a3b8; font-size: 0.95rem; }
+
+  .card {
+    background: #1e2330; border: 1px solid #2d3748; border-radius: 12px;
+    padding: 28px; width: 100%; max-width: 680px; margin-bottom: 24px;
+  }
+
+  .tabs { display: flex; gap: 3px; background: #151820; border-radius: 8px; padding: 4px; margin-bottom: 24px; }
+  .tab {
+    flex: 1; padding: 8px 4px; border: none; border-radius: 6px;
+    background: transparent; color: #64748b; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;
+  }
+  .tab.active { background: #2d3748; color: #f1f5f9; font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; font-weight: 500; }
+  input[type="text"], input[type="file"] {
+    width: 100%; padding: 10px 14px; background: #151820; border: 1px solid #2d3748;
+    border-radius: 8px; color: #e2e8f0; font-size: 0.95rem; outline: none; transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: #4f8ef7; }
+  .input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .input-row input { flex: 1; }
+
+  button.primary {
+    padding: 10px 22px; background: #4f8ef7; color: #fff; border: none;
+    border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    transition: background 0.15s; white-space: nowrap;
+  }
+  button.primary:hover { background: #3b7de8; }
+  button.primary:disabled { background: #2d3748; color: #64748b; cursor: not-allowed; }
+  .hint { margin-top: 8px; font-size: 0.78rem; color: #475569; }
+
+  /* verdict */
+  .verdict-banner {
+    border-radius: 10px; padding: 18px 22px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .verdict-banner.malicious { background: #2d1b1b; border: 1px solid #7f1d1d; }
+  .verdict-banner.legal     { background: #1a2d1b; border: 1px solid #14532d; }
+  .verdict-banner.unknown   { background: #1e1e2d; border: 1px solid #312e81; }
+  .verdict-banner.removed   { background: #2d1f0a; border: 1px solid #92400e; }
+  .verdict-icon { font-size: 2rem; line-height: 1; }
+  .verdict-text h2 { font-size: 1.2rem; font-weight: 700; }
+  .verdict-text .sub { font-size: 0.85rem; color: #94a3b8; margin-top: 2px; }
+  .malicious .verdict-text h2 { color: #fca5a5; }
+  .legal     .verdict-text h2 { color: #86efac; }
+  .unknown   .verdict-text h2 { color: #a5b4fc; }
+  .removed   .verdict-text h2 { color: #fcd34d; }
+
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .metric { background: #151820; border: 1px solid #2d3748; border-radius: 8px; padding: 12px 14px; }
+  .metric .label { font-size: 0.75rem; color: #64748b; margin-bottom: 4px; }
+  .metric .value { font-size: 1.1rem; font-weight: 700; color: #f1f5f9; }
+
+  .prob-bar-wrap { margin-bottom: 20px; }
+  .prob-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; margin-bottom: 5px; }
+  .prob-bar { height: 8px; background: #2d3748; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .prob-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .prob-fill.mal { background: #ef4444; }
+  .prob-fill.leg { background: #22c55e; }
+
+  .error-box { background: #2d1b1b; border: 1px solid #7f1d1d; border-radius: 8px; padding: 14px 16px; color: #fca5a5; font-size: 0.9rem; }
+
+  /* bulk results */
+  .bulk-summary {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;
+  }
+  .bulk-stat { background: #151820; border: 1px solid #2d3748; border-radius: 8px; padding: 12px; text-align: center; }
+  .bulk-stat .val { font-size: 1.5rem; font-weight: 700; }
+  .bulk-stat .lbl { font-size: 0.72rem; color: #64748b; margin-top: 2px; }
+  .bulk-stat.danger .val { color: #f87171; }
+  .bulk-stat.ok     .val { color: #4ade80; }
+
+  .pkg-list { max-height: 320px; overflow-y: auto; }
+  .pkg-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border-radius: 6px; margin-bottom: 4px; background: #151820;
+  }
+  .pkg-row .pkg-name { font-size: 0.9rem; font-family: monospace; }
+  .badge {
+    font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 12px; text-transform: uppercase;
+  }
+  .badge.mal { background: #7f1d1d; color: #fca5a5; }
+  .badge.leg { background: #14532d; color: #86efac; }
+  .badge.err { background: #1e1b4b; color: #a5b4fc; }
+  .pkg-conf  { font-size: 0.78rem; color: #64748b; }
+
+  .spinner {
+    display: none; width: 20px; height: 20px;
+    border: 2px solid #2d3748; border-top-color: #4f8ef7;
+    border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #result        { display: none; }
+  #bulk-result   { display: none; }
+
+  footer { margin-top: 20px; font-size: 0.78rem; color: #334155; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Package Security Analyzer</h1>
+  <p>Анализ сторонних компонентов на вредоносность с помощью SML-модели</p>
+</header>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab active"   onclick="switchTab('pypi')">PyPI</button>
+    <button class="tab"          onclick="switchTab('npm')">npm</button>
+    <button class="tab"          onclick="switchTab('upload')">Файл</button>
+    <button class="tab"          onclick="switchTab('reqs')">requirements.txt</button>
+    <button class="tab"          onclick="switchTab('github')">GitHub</button>
+  </div>
+
+  <!-- PyPI -->
+  <div id="tab-pypi" class="tab-panel active">
+    <label>Имя пакета</label>
+    <div class="input-row">
+      <input type="text" id="pkg-name" placeholder="например: requests, numpy, flask…"
+             onkeydown="if(event.key==='Enter') analyzeByName()">
+      <button class="primary" id="btn-name" onclick="analyzeByName()">Проверить</button>
+    </div>
+    <p class="hint">Пакет автоматически загружается с PyPI и анализируется</p>
+  </div>
+
+  <!-- npm -->
+  <div id="tab-npm" class="tab-panel">
+    <label>Имя npm-пакета</label>
+    <div class="input-row">
+      <input type="text" id="npm-name" placeholder="например: express, lodash, axios…"
+             onkeydown="if(event.key==='Enter') analyzeByNpm()">
+      <button class="primary" id="btn-npm" onclick="analyzeByNpm()">Проверить</button>
+    </div>
+    <p class="hint">Пакет автоматически загружается с registry.npmjs.org и анализируется</p>
+  </div>
+
+  <!-- Upload -->
+  <div id="tab-upload" class="tab-panel">
+    <label>Архив пакета (.zip, .whl, .tar.gz)</label>
+    <input type="file" id="pkg-file" accept=".zip,.whl,.tar.gz,.tgz,.conda,.bz2"
+           onchange="analyzeByUpload()">
+    <p class="hint">Поддерживаются форматы: .zip, .whl, .tar.gz, .tgz, .conda, .tar.bz2</p>
+  </div>
+
+  <!-- Requirements -->
+  <div id="tab-reqs" class="tab-panel">
+    <label>Файл зависимостей (requirements.txt)</label>
+    <input type="file" id="reqs-file" accept=".txt"
+           onchange="analyzeRequirements()">
+    <p class="hint">Все пакеты из файла будут проверены автоматически (до 200 пакетов)</p>
+  </div>
+
+  <!-- GitHub -->
+  <div id="tab-github" class="tab-panel">
+    <label>URL репозитория GitHub</label>
+    <div class="input-row">
+      <input type="text" id="github-url" placeholder="https://github.com/user/repository"
+             onkeydown="if(event.key==='Enter') analyzeGithub()">
+      <button class="primary" id="btn-github" onclick="analyzeGithub()">Проверить</button>
+    </div>
+    <p class="hint">Репозиторий скачивается как zip и анализируется целиком</p>
+  </div>
+
+  <div class="spinner" id="spinner"></div>
+</div>
+
+<!-- Одиночный результат -->
+<div class="card" id="result">
+  <div id="verdict-banner" class="verdict-banner">
+    <div class="verdict-icon" id="verdict-icon"></div>
+    <div class="verdict-text">
+      <h2 id="verdict-text"></h2>
+      <div class="sub" id="verdict-sub"></div>
+    </div>
+  </div>
+  <div class="prob-bar-wrap">
+    <div class="prob-label"><span>Вероятность вредоносного</span><span id="prob-mal-pct">0%</span></div>
+    <div class="prob-bar"><div class="prob-fill mal" id="bar-mal" style="width:0%"></div></div>
+    <div class="prob-label"><span>Вероятность легального</span><span id="prob-leg-pct">0%</span></div>
+    <div class="prob-bar"><div class="prob-fill leg" id="bar-leg" style="width:0%"></div></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="label">Пакет</div><div class="value" id="m-name">—</div></div>
+    <div class="metric"><div class="label">Уверенность модели</div><div class="value" id="m-conf">—</div></div>
+    <div class="metric"><div class="label">Признаков извлечено</div><div class="value" id="m-feat">—</div></div>
+    <div class="metric"><div class="label">Время анализа</div><div class="value" id="m-time">—</div></div>
+  </div>
+  <div id="error-box" class="error-box" style="display:none"></div>
+</div>
+
+<!-- Bulk результат (requirements.txt) -->
+<div class="card" id="bulk-result">
+  <div class="bulk-summary">
+    <div class="bulk-stat"><div class="val" id="b-total">0</div><div class="lbl">Всего</div></div>
+    <div class="bulk-stat danger"><div class="val" id="b-mal">0</div><div class="lbl">Вредоносных</div></div>
+    <div class="bulk-stat ok">   <div class="val" id="b-leg">0</div><div class="lbl">Безопасных</div></div>
+    <div class="bulk-stat"><div class="val" id="b-err">0</div><div class="lbl">Ошибок</div></div>
+  </div>
+  <div class="pkg-list" id="pkg-list"></div>
+</div>
+
+<footer>Дипломная работа · Random Forest · TF-IDF · 3 255 пакетов обучения</footer>
+
+<script>
+  const TABS = ['pypi','npm','upload','reqs','github'];
+
+  function switchTab(tab) {
+    TABS.forEach((t, i) => {
+      document.querySelectorAll('.tab')[i].classList.toggle('active', t === tab);
+      document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    });
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('bulk-result').style.display = 'none';
+  }
+
+  function setLoading(on) {
+    document.getElementById('spinner').style.display = on ? 'block' : 'none';
+    ['btn-name','btn-github','btn-npm'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = on;
+    });
+  }
+
+  async function analyzeByNpm() {
+    const name = document.getElementById('npm-name').value.trim();
+    if (!name) return;
+    setLoading(true); hideSingle();
+    try {
+      const r = await fetch(`/analyze/npm/${encodeURIComponent(name)}`, {method:'POST'});
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'Ошибка сервера');
+      showSingle(d);
+    } catch(e) { showError(e.message); } finally { setLoading(false); }
+  }
+
+  // ── PyPI ──────────────────────────────────────────────────────
+  async function analyzeByName() {
+    const name = document.getElementById('pkg-name').value.trim();
+    if (!name) return;
+    setLoading(true); hideSingle();
+    try {
+      const r = await fetch(`/analyze/pypi/${encodeURIComponent(name)}`, {method:'POST'});
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'Ошибка сервера');
+      showSingle(d);
+    } catch(e) { showError(e.message); } finally { setLoading(false); }
+  }
+
+  // ── Upload ────────────────────────────────────────────────────
+  async function analyzeByUpload() {
+    const f = document.getElementById('pkg-file').files[0];
+    if (!f) return;
+    setLoading(true); hideSingle();
+    try {
+      const form = new FormData(); form.append('file', f);
+      const r = await fetch('/analyze/upload', {method:'POST', body: form});
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'Ошибка сервера');
+      showSingle(d);
+    } catch(e) { showError(e.message); } finally { setLoading(false); document.getElementById('pkg-file').value=''; }
+  }
+
+  // ── Requirements ──────────────────────────────────────────────
+  async function analyzeRequirements() {
+    const f = document.getElementById('reqs-file').files[0];
+    if (!f) return;
+    setLoading(true);
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('bulk-result').style.display = 'none';
+    try {
+      const form = new FormData(); form.append('file', f);
+      const r = await fetch('/analyze/requirements', {method:'POST', body: form});
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'Ошибка сервера');
+      showBulk(d);
+    } catch(e) { showError(e.message); } finally { setLoading(false); document.getElementById('reqs-file').value=''; }
+  }
+
+  // ── GitHub ────────────────────────────────────────────────────
+  async function analyzeGithub() {
+    const url = document.getElementById('github-url').value.trim();
+    if (!url) return;
+    setLoading(true); hideSingle();
+    try {
+      const r = await fetch(`/analyze/github?url=${encodeURIComponent(url)}`, {method:'POST'});
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || 'Ошибка сервера');
+      showSingle(d);
+    } catch(e) { showError(e.message); } finally { setLoading(false); }
+  }
+
+  // ── Отображение одиночного результата ─────────────────────────
+  function hideSingle() { document.getElementById('result').style.display='none'; }
+
+  function showSingle(data) {
+    const isMal = data.verdict === 'malicious';
+    const isUnc = data.verdict === 'uncertain';
+    const isUnk = data.verdict === 'unknown';
+    const isRem = data.error && data.error.includes('удалён');
+
+    const cls = isRem ? 'removed' : isUnc ? 'removed' : isUnk ? 'unknown' : data.verdict;
+    const banner = document.getElementById('verdict-banner');
+    banner.className = 'verdict-banner ' + cls;
+
+    document.getElementById('verdict-icon').textContent =
+      isMal ? '⚠️' : isRem ? '🚫' : isUnc ? '⚠️' : isUnk ? '❓' : '✅';
+    document.getElementById('verdict-text').textContent =
+      isMal ? 'Вредоносный пакет'
+      : isRem ? 'Удалён с PyPI'
+      : isUnc ? 'Недостаточно уверенности'
+      : isUnk ? 'Не удалось определить'
+              : 'Пакет безопасен';
+    document.getElementById('verdict-sub').textContent = isUnc
+      ? `Модель не уверена: ${(data.confidence * 100).toFixed(1)}% — рекомендуется ручная проверка`
+      : `Уверенность модели: ${(data.confidence * 100).toFixed(1)}%`;
+
+    const pMal = (data.probability_malicious * 100).toFixed(1);
+    const pLeg = (data.probability_legal * 100).toFixed(1);
+    document.getElementById('prob-mal-pct').textContent = pMal + '%';
+    document.getElementById('prob-leg-pct').textContent = pLeg + '%';
+    document.getElementById('bar-mal').style.width = pMal + '%';
+    document.getElementById('bar-leg').style.width = pLeg + '%';
+
+    document.getElementById('m-name').textContent = data.package_name;
+    document.getElementById('m-conf').textContent = (data.confidence * 100).toFixed(1) + '%';
+    document.getElementById('m-feat').textContent = data.features_extracted || '—';
+    document.getElementById('m-time').textContent = data.analysis_time_sec + ' с';
+
+    const eb = document.getElementById('error-box');
+    eb.style.display = data.error ? 'block' : 'none';
+    if (data.error) eb.textContent = data.error;
+
+    document.getElementById('result').style.display = 'block';
+  }
+
+  function showError(msg) {
+    const isRemoved = msg.includes('удалён') || msg.includes('не найден на PyPI');
+    const banner = document.getElementById('verdict-banner');
+    banner.className = 'verdict-banner ' + (isRemoved ? 'removed' : 'unknown');
+    document.getElementById('verdict-icon').textContent = isRemoved ? '🚫' : '❌';
+    document.getElementById('verdict-text').textContent = isRemoved ? 'Удалён с PyPI как вредоносный' : 'Ошибка';
+    document.getElementById('verdict-sub').textContent = isRemoved ? 'Пакет был удалён администрацией PyPI' : '';
+    ['prob-mal-pct','prob-leg-pct','m-name','m-conf','m-feat','m-time'].forEach(id =>
+      document.getElementById(id).textContent = '—');
+    document.getElementById('bar-mal').style.width = '0%';
+    document.getElementById('bar-leg').style.width = '0%';
+    const eb = document.getElementById('error-box');
+    eb.style.display = 'block'; eb.textContent = msg;
+    document.getElementById('result').style.display = 'block';
+  }
+
+  // ── Bulk результат ─────────────────────────────────────────────
+  function showBulk(data) {
+    document.getElementById('b-total').textContent = data.total_packages;
+    document.getElementById('b-mal').textContent   = data.malicious_count;
+    document.getElementById('b-leg').textContent   = data.legal_count;
+    document.getElementById('b-err').textContent   = data.errors_count;
+
+    const list = document.getElementById('pkg-list');
+    list.innerHTML = '';
+
+    data.results.forEach(r => {
+      const isMal = r.verdict === 'malicious';
+      const conf = (r.confidence * 100).toFixed(0);
+      list.innerHTML += `
+        <div class="pkg-row">
+          <span class="pkg-name">${r.package_name}</span>
+          <span class="pkg-conf">${conf}%</span>
+          <span class="badge ${isMal ? 'mal' : 'leg'}">${isMal ? 'вредоносный' : 'безопасен'}</span>
+        </div>`;
+    });
+
+    data.errors.forEach(e => {
+      list.innerHTML += `
+        <div class="pkg-row">
+          <span class="pkg-name">${e.package}</span>
+          <span class="pkg-conf" style="color:#94a3b8">${e.error.slice(0,40)}…</span>
+          <span class="badge err">ошибка</span>
+        </div>`;
+    });
+
+    document.getElementById('bulk-result').style.display = 'block';
+  }
+</script>
+</body>
+</html>
